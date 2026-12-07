@@ -26,13 +26,14 @@ button{font-family:inherit;cursor:pointer}
 .bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 79px,rgba(0,0,0,.025) 79px 80px)}
 /* header */
 #hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:20;gap:8px}
-#chapter{background:var(--box);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#menu{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-#menu button{background:var(--box);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+#chapter{background:var(--box);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#menu button{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:9px 16px;font-size:16px;font-weight:700;color:var(--ink);box-shadow:0 3px 0 var(--ink);transition:transform .08s}
+#menu button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 #menu button.on{background:var(--ink);color:var(--paper)}
 #progress{position:absolute;top:0;left:0;height:3px;background:var(--accent);z-index:21;transition:width .3s}
 /* blackboard */
-#board{position:absolute;top:64px;left:4%;width:52%;min-height:150px;max-height:46vh;overflow:auto;background:#2f4a3f;color:#f3f1e7;border:10px solid #8a6240;border-radius:6px;padding:18px 22px;font-size:20px;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(-8px);transition:.35s;z-index:5}
+#board{position:absolute;top:76px;left:4%;width:52%;min-height:150px;max-height:46vh;overflow:auto;background:#2f4a3f;color:#f3f1e7;border:10px solid #8a6240;border-radius:6px;padding:18px 22px;font-size:20px;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(-8px);transition:.35s;z-index:5}
 #board.show{opacity:1;transform:none}
 #board .katex{font-size:1.15em}
 #board .chalk-title{font-size:13px;opacity:.6;letter-spacing:.1em;margin-bottom:6px}
@@ -51,12 +52,18 @@ button{font-family:inherit;cursor:pointer}
 #source{position:absolute;right:20px;bottom:8px;font-size:12px;color:#8a8696}
 #next{position:absolute;right:22px;bottom:24px;font-size:16px;animation:blink 1s infinite;opacity:0}
 #next.show{opacity:1}
+#bBack{position:absolute;left:14px;bottom:8px;border:none;background:none;color:#8a8696;font-size:15px;padding:4px 8px;border-radius:8px}
+#bBack:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+.log-item.jump{cursor:pointer}
+.log-item.jump:hover{background:#fff4e0}
 @keyframes blink{50%{opacity:.2}}
 /* quiz */
 #quiz{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:15;background:rgba(27,26,34,.35)}
 #quiz.show{display:flex}
 #quizBox{width:min(680px,92%);display:flex;flex-direction:column;gap:10px}
 #quizQ{background:var(--ink);color:var(--paper);padding:14px 18px;border-radius:14px;font-size:18px;line-height:1.6}
+.faq{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;text-align:left;font-size:16px;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.faq.done{opacity:.6}
 .choice{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:12px 18px;font-size:17px;text-align:left;color:var(--ink);box-shadow:0 4px 0 var(--ink);transition:transform .1s}
 .choice:hover{transform:translateY(-2px)}
 .choice.right{background:#d8f3dc}
@@ -86,32 +93,33 @@ button{font-family:inherit;cursor:pointer}
 #score{font-size:22px;font-weight:700;margin:8px 0 14px}
 .hidden{display:none!important}
 @media (max-width:760px){
-  #hud{top:8px;left:8px;right:8px;gap:6px}
-  #chapter{font-size:12px;padding:5px 10px;max-width:34%}
-  #menu{gap:4px;flex-wrap:nowrap}
-  #menu button{font-size:12px;padding:5px 8px}
-  #board{top:48px;width:92%;left:4%;font-size:15px;padding:12px 14px;border-width:7px;max-height:30vh;min-height:0}
+  #hud{top:8px;left:8px;right:8px;gap:6px;flex-direction:column-reverse;align-items:stretch}
+  #chapter{font-size:12px;padding:4px 10px;max-width:100%;align-self:flex-start}
+  #menu{gap:5px;flex-wrap:nowrap;justify-content:space-between}
+  #menu button{flex:1;min-width:0;font-size:15px;padding:9px 0;border-radius:10px;white-space:nowrap}
+  #board{top:96px;width:92%;left:4%;font-size:15px;padding:12px 14px;border-width:7px;max-height:30vh;min-height:0}
   #sprite{height:min(32vh,300px);right:50%;transform:translateX(50%);bottom:calc(150px + env(safe-area-inset-bottom))}
   #sprite.bounce{animation:none}
   #dialog{font-size:16px;line-height:1.6;padding:24px 16px 22px;min-height:124px;left:2%;right:2%;bottom:calc(10px + env(safe-area-inset-bottom))}
   #name{font-size:15px;top:-17px}
   #source{font-size:11px;bottom:6px;right:14px}
-  .panel{inset:52px 3% 150px;padding:16px}
+  .panel{inset:96px 3% 150px;padding:16px}
   #quizBox{max-height:78vh;overflow:auto;padding:4px}
   #quizQ{font-size:16px;padding:12px 14px}
   .choice{font-size:15px;padding:10px 14px}
 }
 @media (max-height:500px) and (orientation:landscape){
   #hud{top:6px}
-  #menu button{font-size:12px;padding:4px 9px}
+  #menu{gap:6px}
+  #menu button{font-size:14px;padding:6px 12px;border-radius:10px}
   #chapter{font-size:12px;padding:4px 10px}
-  #board{top:40px;left:2%;width:56%;max-height:calc(100dvh - 160px);font-size:14px;padding:10px 14px;border-width:6px;min-height:0}
+  #board{top:50px;left:2%;width:56%;max-height:calc(100dvh - 160px);font-size:14px;padding:10px 14px;border-width:6px;min-height:0}
   #sprite{height:calc(100dvh - 150px);right:3%;left:auto;transform:none;bottom:108px}
   #dialog{min-height:88px;font-size:15px;line-height:1.5;padding:20px 18px 14px;bottom:8px;left:2%;right:2%}
   #name{font-size:14px;top:-16px;padding:3px 14px}
   #next{bottom:12px}
-  .panel{inset:44px 4% 104px}
-  #quiz{align-items:flex-start;padding-top:44px}
+  .panel{inset:52px 4% 104px}
+  #quiz{align-items:flex-start;padding-top:52px}
   #quizBox{max-height:calc(100dvh - 56px);overflow:auto;gap:6px}
   #quizQ{font-size:15px;padding:8px 14px}
   .choice{font-size:14px;padding:7px 14px;box-shadow:0 3px 0 var(--ink)}
@@ -127,6 +135,7 @@ button{font-family:inherit;cursor:pointer}
   <div id="hud">
     <div id="chapter"></div>
     <div id="menu">
+      <button id="bAsk">질문</button>
       <button id="bAuto">자동</button>
       <button id="bVoice">음성</button>
       <button id="bLog">로그</button>
@@ -140,10 +149,20 @@ button{font-family:inherit;cursor:pointer}
     <div id="name"></div>
     <div id="text"></div>
     <div id="next">▼</div>
+    <button id="bBack" title="이전 대사 (←)">◀</button>
     <div id="source"></div>
   </div>
   <div id="quiz"><div id="quizBox"><div id="quizQ"></div><div id="choices" style="display:flex;flex-direction:column;gap:10px"></div></div></div>
 
+  <div id="askPanel" class="panel"><button class="close" data-close>닫기</button>
+    <h2>토끼에게 질문하기</h2>
+    <div id="faqList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div style="margin-top:18px;border-top:1px dashed var(--line);padding-top:14px">
+      <b>목록에 없는 질문</b>
+      <div style="color:#6b6676;font-size:13px;margin:4px 0 8px">지금 장면 정보를 붙여서 Claude 새 채팅으로 보내요. 내용은 클립보드에도 복사돼요.</div>
+      <div class="slot" style="margin:0"><input id="askIn" class="btn" style="flex:1;min-width:180px" placeholder="예: 이거 왜 그런 거야?"><button class="btn primary" id="askGo">Claude에게 묻기</button></div>
+    </div>
+  </div>
   <div id="logPanel" class="panel"><button class="close" data-close>닫기</button><h2>대화 로그</h2><div id="logBody"></div></div>
   <div id="charPanel" class="panel"><button class="close" data-close>닫기</button>
     <h2>음성</h2>
@@ -208,7 +227,7 @@ DATA.scenes.forEach((sc,si)=>{
 });
 const quizTotal = steps.filter(s=>s.type==='quiz').length;
 
-let idx=0, typing=null, fullText='', auto=false, voice=false, log=[], answers={}, busy=false;
+let aside=null; let idx=0, typing=null, fullText='', auto=false, voice=false, log=[], answers={}, busy=false;
 let custom = store.get(KEY+':sprites') || store.get('p2g:sprites') || null; // {mode, expr:{}}
 
 // ---------- sprites ----------
@@ -390,13 +409,67 @@ function render(){
   setBoard(s.board);
   typeText(s.text, s.type==='narrate'?'narrate':'');
   speak(s.text); prefetchNext();
-  log.push({who, text:s.text});
+  log.push({who, text:s.text, step:idx});
   save(true);
 }
 function advance(){
   if(busy) return;
   if(typing){ finishType(); return }
+  if(aside){ restoreAside(); return }
   stopVoice(); idx++; render();
+}
+function boardAt(k){
+  for(let j=k;j>=0;j--){ const t=steps[j]; if(t.type==='scene') return null; if(t.type==='board') return t.content||null; if(t.board!==undefined) return t.board||null }
+  return null;
+}
+function goTo(k){
+  if(k==null || k<0 || k>=steps.length) return;
+  clearInterval(typing); typing=null; stopVoice(); aside=null;
+  $('quiz').classList.remove('show'); busy=false;
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  let j=k; while(j>0 && steps[j].type!=='scene') j--;
+  const sc=steps[j]; if(sc && sc.type==='scene'){ $('bg').className='bg '+(sc.scene.background||'classroom'); $('chapter').textContent=`${sc.si+1}. ${sc.scene.title}` }
+  setBoard(null); const b=boardAt(k-1); if(b) setBoard(b);
+  log = log.filter(l=>l.step==null || l.step<k);
+  idx=k; render();
+}
+function confirmJump(){ return true }
+function goBack(){
+  if(aside){ restoreAside(); return }
+  for(let j=idx-1;j>=0;j--){ if(['say','narrate','quiz'].includes(steps[j].type)) return goTo(j) }
+}
+function curScene(){ let k=Math.min(idx,steps.length-1); while(k>0 && steps[k].type!=='scene') k--; return steps[k] && steps[k].scene }
+function snapshot(){ return {name:$('name').textContent, text:fullText, cls:$('text').className, source:$('source').textContent, img:$('spriteImg').getAttribute('src'), portrait:$('sprite').classList.contains('portrait')} }
+function restoreAside(){
+  const a=aside; aside=null; stopVoice();
+  $('name').textContent=a.name; $('source').textContent=a.source; fullText=a.text; $('text').className=a.cls; $('text').textContent=a.text; $('next').classList.add('show');
+  if(a.img){ $('spriteImg').src=a.img; $('sprite').classList.toggle('portrait',a.portrait) }
+  if(a.quiz) { $('quiz').classList.add('show'); busy=true }
+}
+function askFaq(f){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  if(!aside){ aside=snapshot(); if($('quiz').classList.contains('show')){ aside.quiz=true; $('quiz').classList.remove('show'); busy=false } }
+  f.done=true;
+  const who=defaultChar();
+  $('name').textContent=charName(who); $('source').textContent=f.source?'출처 · '+f.source:'';
+  showSprite(who, f.expr||'think');
+  typeText(f.a); speak(f.a);
+  log.push({who:'질문', text:f.q}); log.push({who:charName(who), text:f.a});
+}
+function buildAsk(){
+  const sc=curScene(); const list=$('faqList'); list.innerHTML='';
+  const faqs=(sc && sc.faq)||[];
+  if(!faqs.length){ const d=document.createElement('div'); d.style.color='#6b6676'; d.textContent='이 장면엔 준비된 질문이 없어요. 아래에 직접 물어보세요.'; list.appendChild(d) }
+  faqs.forEach(f=>{ const b=document.createElement('button'); b.className='faq'+(f.done?' done':''); b.textContent='Q. '+f.q; renderMath(b); b.onclick=e=>{e.stopPropagation(); askFaq(f)}; list.appendChild(b) });
+}
+function askClaude(){
+  const q=$('askIn').value.trim(); if(!q){ $('askIn').focus(); return }
+  const sc=curScene(); const p=(DATA.meta.paper||{});
+  const last=[...log].reverse().find(l=>l.who && l.who!=='질문' && l.who!=='문제');
+  const prompt=`"${p.title||DATA.meta.title}"${p.venue?' ('+p.venue+')':''}를 공부하다가 궁금한 게 생겼어.\n지금 보던 부분: ${sc?sc.title:''}\n${last?'방금 나온 설명: "'+last.text+'"\n':''}질문: ${q}\n\n쉽게, 일상적인 예를 들어서 설명해 줘.`;
+  try{ navigator.clipboard && navigator.clipboard.writeText(prompt) }catch(e){}
+  window.open('https://claude.ai/new?q='+encodeURIComponent(prompt),'_blank');
+  $('askIn').value='';
 }
 function showQuiz(s){
   busy=true;
@@ -406,9 +479,12 @@ function showQuiz(s){
   $('source').textContent='';
   const q=$('quizQ'); q.textContent=fixMath(s.question); renderMath(q);
   const box=$('choices'); box.innerHTML='';
-  s.choices.forEach((c,i)=>{
-    const b=document.createElement('button'); b.className='choice'; b.textContent=fixMath(c); renderMath(b);
-    b.onclick=()=>answer(s,i,b);
+  // 보기 순서를 매번 섞는다 (정답이 한 자리에 몰리지 않게)
+  const order=s.choices.map((_,i)=>i);
+  for(let k=order.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [order[k],order[j]]=[order[j],order[k]] }
+  order.forEach(i=>{
+    const b=document.createElement('button'); b.className='choice'; b.textContent=fixMath(s.choices[i]); renderMath(b);
+    b.dataset.idx=i; b.onclick=()=>answer(s,i,b);
     box.appendChild(b);
   });
   $('quiz').classList.add('show');
@@ -417,7 +493,7 @@ function showQuiz(s){
 function answer(s,i,btn){
   const ok = i===s.answer;
   answers[idx]=ok;
-  [...$('choices').children].forEach((b,j)=>{ b.disabled=true; if(j===s.answer) b.classList.add('right'); });
+  [...$('choices').children].forEach(b=>{ b.disabled=true; if(+b.dataset.idx===s.answer) b.classList.add('right'); });
   if(!ok) btn.classList.add('wrong');
   setTimeout(()=>{
     $('quiz').classList.remove('show');
@@ -425,8 +501,8 @@ function answer(s,i,btn){
     const text = r.text + (s.explain ? '\n'+s.explain : '');
     showSprite(s.speaker||defaultChar(), r.expr || (ok?'happy':'pout'));
     $('source').textContent = s.source ? '출처 · '+s.source : '';
-    log.push({who:'문제', text:s.question+' → '+(ok?'정답':'오답')});
-    log.push({who:charName(s.speaker||defaultChar()), text});
+    log.push({who:'문제', text:s.question+' → '+(ok?'정답':'오답'), step:idx});
+    log.push({who:charName(s.speaker||defaultChar()), text, step:idx});
     busy=false;
     typeText(text); speak(text);
     save(true);
@@ -460,8 +536,16 @@ function flash(msg){ $('chapter').dataset.prev=$('chapter').textContent; $('chap
 // ---------- panels ----------
 function openPanel(id){ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show')); $(id).classList.add('show') }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); b.parentElement.classList.remove('show') });
+$('bAsk').onclick=e=>{e.stopPropagation(); buildAsk(); openPanel('askPanel')};
+$('askPanel').onclick=e=>e.stopPropagation();
+$('askGo').onclick=e=>{e.stopPropagation(); askClaude()};
+$('askIn').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') askClaude() });
+$('bBack').onclick=e=>{e.stopPropagation(); goBack()};
 $('bLog').onclick=e=>{e.stopPropagation(); const body=$('logBody'); body.innerHTML='';
-  log.forEach(l=>{const d=document.createElement('div'); d.className='log-item'; d.innerHTML=(l.who?'<b></b> ':'')+'<span></span>'; if(l.who) d.querySelector('b').textContent=l.who; d.querySelector('span').textContent=l.text; body.appendChild(d)});
+  log.forEach(l=>{const d=document.createElement('div'); d.className='log-item'+(l.step!=null?' jump':''); d.innerHTML=(l.who?'<b></b> ':'')+'<span></span>'; if(l.who) d.querySelector('b').textContent=l.who; d.querySelector('span').textContent=l.text;
+    if(l.step!=null){ d.title='여기로 돌아가기'; d.onclick=e=>{e.stopPropagation(); if(confirmJump()) goTo(l.step)} }
+    body.appendChild(d)});
+  const hint=document.createElement('div'); hint.style.cssText='color:#8a8696;font-size:13px;margin-top:10px'; hint.textContent='대사를 누르면 그 장면으로 돌아가요.'; body.appendChild(hint);
   openPanel('logPanel'); body.parentElement.scrollTop=1e9; };
 $('bEndLog').onclick=e=>{ $('bLog').onclick(e) ; $('end').classList.add('hidden') };
 $('bSave').onclick=e=>{e.stopPropagation(); save(false)};
@@ -507,12 +591,14 @@ function refreshSprite(){ const s=steps[Math.min(idx,steps.length-1)]; $('sprite
 
 // ---------- input ----------
 $('stage').addEventListener('click',e=>{
-  if(e.target.closest('#hud,.panel,#quiz,.screen')) return;
+  if(e.target.closest('#hud,.panel,#quiz,.screen,#bBack')) return;
   advance();
 });
 document.addEventListener('keydown',e=>{
   if(!$('title').classList.contains('hidden')) return;
+  if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); advance() }
+  if(e.key==='ArrowLeft'||e.key==='Backspace'){ e.preventDefault(); goBack() }
   if(e.key==='Escape') document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
 });
 

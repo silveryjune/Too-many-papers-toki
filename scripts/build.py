@@ -42,6 +42,14 @@ def validate(d):
             errs.append(f"{where}.title missing")
         if sc.get("background", "classroom") not in BGS:
             errs.append(f"{where}.background must be one of {sorted(BGS)}")
+        for fi, f in enumerate(sc.get("faq", [])):
+            w = f"{where}.faq[{fi}]"
+            if not f.get("q") or not f.get("a"):
+                errs.append(f"{w} needs q and a")
+            elif len(f["a"]) > 220:
+                errs.append(f"{w}.a is {len(f['a'])} chars; keep it under 220")
+            if "expr" in f and f["expr"] not in EXPRS:
+                errs.append(f"{w}.expr '{f['expr']}' not in {sorted(EXPRS)}")
         for li, l in enumerate(sc.get("lines", [])):
             w = f"{where}.lines[{li}]"
             t = l.get("type")
@@ -67,7 +75,11 @@ def validate(d):
                     if not l.get(r, {}).get("text"):
                         errs.append(f"{w}.{r}.text missing")
                 if not l.get("source"):
-                    errs.append(f"{w}.source missing (quiz answers must cite the paper)")
+                    errs.append(f"{w}.source missing (quiz answers must cite the source)")
+                import re as _re
+                for r in ("correct", "wrong"):
+                    if _re.search(r"(첫|두|세|네) ?번째|[1-4]번(?! ?째)|맨 ?(위|아래)|위에서|아래에서", l.get(r, {}).get("text", "") + l.get("explain", "")):
+                        errs.append(f"{w}.{r}: choices are shuffled at play time, so don't refer to positions like '첫 번째'")
     if nq == 0:
         errs.append("no quiz found; include at least one per major section")
     if errs:

@@ -32,6 +32,8 @@ def spoken_texts(d):
     """Exactly the strings the player passes to speak()."""
     out = []
     for sc in d["scenes"]:
+        for f in sc.get("faq", []):
+            out.append(f["a"])
         for l in sc["lines"]:
             if l["type"] in ("say", "narrate"):
                 out.append(l["text"])
