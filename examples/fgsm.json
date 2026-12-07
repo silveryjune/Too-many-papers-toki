@@ -1,0 +1,421 @@
+{
+  "meta": {
+    "id": "fgsm-2015",
+    "title": "판다가 긴팔원숭이가 되는 데 필요한 건 0.007",
+    "lang": "ko",
+    "paper": {
+      "title": "Explaining and Harnessing Adversarial Examples",
+      "authors": "Ian J. Goodfellow, Jonathon Shlens, Christian Szegedy",
+      "venue": "ICLR",
+      "year": 2015
+    }
+  },
+  "characters": {
+    "tokki": {
+      "name": "토끼"
+    }
+  },
+  "scenes": [
+    {
+      "title": "판다 사진의 미스터리",
+      "background": "lab",
+      "lines": [
+        {
+          "type": "narrate",
+          "text": "밤 10시, 보안 연구실. 랩미팅 발표 자료를 붙잡고 있는데 누군가 두꺼운 교재로 책상을 톡톡 두드린다."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "happy",
+          "text": "야하! 아직 안 갔네? 마침 잘 됐다. 오늘은 적대적 예제(adversarial example)의 고전을 같이 읽자."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "Goodfellow, Shlens, Szegedy가 ICLR 2015에 낸 논문이야. 이 분야 사람이면 FGSM이란 이름은 꼭 듣게 되거든."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "think",
+          "text": "먼저 퀴즈 하나. GoogLeNet이 57.7% 확신으로 '판다'라고 맞힌 사진이 있어. 여기에 노이즈를 아주 살짝 더하면?",
+          "board": "판다 (57.7%)  +  ε · (노이즈)  =  ???\n\nε = 0.007",
+          "source": "Figure 1, p.3"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "surprised",
+          "text": "이야아! '긴팔원숭이(gibbon)'로 바뀌어. 확신도는 무려 99.3%. 사람 눈엔 똑같은 판다 사진인데!",
+          "board": "판다 (57.7%)  +  0.007 · sign(∇ₓJ)  =  긴팔원숭이 (99.3%)",
+          "source": "Figure 1, p.3"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "이렇게 사람은 못 알아챌 만큼 작은 변화로 모델을 틀리게 만드는 입력을 적대적 예제라고 불러."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "think",
+          "text": "이 현상 자체는 Szegedy 등이 2014년에 먼저 보고했어. 이 논문의 질문은 '왜 이런 일이 생기냐'야."
+        }
+      ]
+    },
+    {
+      "title": "범인은 비선형성? 아니면…",
+      "background": "classroom",
+      "lines": [
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "당시엔 딥러닝이 너무 비선형적이고, 과적합돼서 생기는 기묘한 구멍이라는 설명이 많았어.",
+          "source": "§1"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "surprised",
+          "text": "하아? 근데 이 논문은 정반대를 주장해. 신경망이 너무 '선형적'이라서 취약하다는 거야.",
+          "source": "§1, §10"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "think",
+          "text": "이상하지? 그러니까 제일 단순한 선형 모델부터 보자. 칠판 봐.",
+          "board": "$$w^\\top \\tilde{x} = w^\\top x + w^\\top \\eta$$\n제약: $\\|\\eta\\|_\\infty \\le \\epsilon$  (픽셀 하나당 최대 ε만 바꿀 수 있음)",
+          "source": "§3"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "입력 x에 작은 교란 η를 더하면, 출력은 w·η만큼 변해. 픽셀마다 ε 이상은 못 바꾼다는 조건이 붙어."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "think",
+          "text": "그럼 w·η를 제일 크게 만들려면 η를 어떻게 잡아야 할까? 각 픽셀을 w의 부호 방향으로 ε씩 밀면 돼.",
+          "board": "$$\\eta = \\epsilon \\cdot \\mathrm{sign}(w)$$\n$$w^\\top \\eta = \\epsilon \\|w\\|_1 \\approx \\epsilon\\, m\\, n$$\nm: 가중치 평균 크기, n: 입력 차원",
+          "source": "§3"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "surprised",
+          "text": "여기가 핵심이야! 픽셀 하나의 변화는 ε로 고정인데, 출력 변화는 차원 n에 비례해서 커져."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "저금통에 10원짜리를 넣는 거랑 비슷해. 하나는 티도 안 나는데 수십만 개 모이면 엄청 무거워지지."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "nod",
+          "text": "뿌릿! 이이이얏하! 논문 말로 하면, 차원이 높으면 작은 변화들이 모여 출력을 크게 흔들 수 있다는 거야.",
+          "source": "§3"
+        },
+        {
+          "type": "quiz",
+          "speaker": "tokki",
+          "expr": "think",
+          "question": "선형 모델에서 η = ε·sign(w)로 교란할 때, 출력 변화량은 무엇에 비례해서 커질까?",
+          "choices": [
+            "모델의 층 수",
+            "입력 차원 n",
+            "학습 데이터 개수",
+            "ε의 제곱"
+          ],
+          "answer": 1,
+          "correct": {
+            "expr": "happy",
+            "text": "야하! 역시 우리 연구실 사람이야."
+          },
+          "wrong": {
+            "expr": "pout",
+            "text": "뿌릿! 칠판 다시 봐. 선형 모델은 층이 하나뿐이고, w·η를 펼치면 픽셀 수만큼 더해지잖아."
+          },
+          "explain": "w·η = ε‖w‖₁ ≈ εmn이라서, 픽셀당 변화는 ε로 묶여 있어도 전체 변화는 차원 n에 비례해.",
+          "source": "§3"
+        }
+      ]
+    },
+    {
+      "title": "FGSM: 기울기 부호 한 번이면 충분해",
+      "background": "classroom",
+      "lines": [
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "그럼 딥러닝은? 저자들은 LSTM, ReLU, maxout 같은 요즘 모델들이 일부러 선형에 가깝게 동작하도록 설계됐다고 봐.",
+          "source": "§4"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "think",
+          "text": "최적화를 쉽게 하려고 그렇게 만든 거거든. 근데 그 덕분에 선형 모델의 약점도 그대로 물려받았다는 거지.",
+          "source": "§4"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "happy",
+          "text": "우라! 그래서 나온 공격이 바로 이거야. Fast Gradient Sign Method, 줄여서 FGSM!",
+          "board": "$$\\eta = \\epsilon \\cdot \\mathrm{sign}\\big(\\nabla_x J(\\theta, x, y)\\big)$$\nJ: 손실함수, θ: 모델 파라미터, y: 정답 라벨",
+          "source": "§4, p.3"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "손실을 입력 x로 미분하고, 그 부호만 따서 ε를 곱해. 선형 모델의 sign(w) 자리에 기울기를 넣은 셈이야."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "nod",
+          "text": "역전파 한 번이면 계산 끝이라 엄청 빨라. 이름에 Fast가 붙은 이유지."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "surprised",
+          "text": "효과도 무서워. MNIST에서 ε=0.25로 공격하면 maxout 네트워크가 89.4%를 틀려. 평균 확신도는 97.6%로!",
+          "board": "MNIST, ε = 0.25\n· 얕은 softmax 분류기: 오류율 99.9%, 평균 확신도 79.3%\n· maxout 네트워크: 오류율 89.4%, 평균 확신도 97.6%",
+          "source": "§4, p.3"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "CIFAR-10에서도 ε=0.1로 합성곱 maxout 네트워크의 오류율이 87.15%까지 올라가.",
+          "board": "CIFAR-10, ε = 0.1\n· 합성곱 maxout: 오류율 87.15%, 틀린 라벨 평균 확률 96.6%",
+          "source": "§4, p.3"
+        },
+        {
+          "type": "quiz",
+          "speaker": "tokki",
+          "expr": "think",
+          "question": "FGSM이 만드는 교란 η의 정확한 형태는?",
+          "choices": [
+            "$\\epsilon \\cdot \\nabla_x J$ (기울기 그대로)",
+            "$\\epsilon \\cdot \\mathrm{sign}(\\nabla_x J)$",
+            "$\\epsilon \\cdot \\mathrm{sign}(\\nabla_\\theta J)$",
+            "무작위 가우시안 노이즈"
+          ],
+          "answer": 1,
+          "correct": {
+            "expr": "happy",
+            "text": "야하! 입력에 대한 기울기의 '부호'만 쓰는 게 포인트야."
+          },
+          "wrong": {
+            "expr": "pout",
+            "text": "하아? 아니야. 우리가 바꾸는 건 파라미터가 아니라 입력 x고, 크기가 아니라 부호만 쓴다고 했잖아."
+          },
+          "explain": "η = ε·sign(∇ₓJ(θ,x,y)). 부호만 쓰니까 모든 픽셀이 정확히 ±ε만큼 움직여서 무한 노름 제약을 꽉 채워.",
+          "source": "§4, p.3"
+        }
+      ]
+    },
+    {
+      "title": "공격을 훈련에 쓰자",
+      "background": "library",
+      "lines": [
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "think",
+          "text": "논문 제목 뒷부분 기억나? 'Harnessing', 즉 적대적 예제를 이용하자는 거야."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "훈련할 때 원래 손실과 FGSM 예제의 손실을 섞어서 학습시키는 거지. 이게 적대적 훈련(adversarial training)이야.",
+          "board": "$$\\tilde{J}(\\theta,x,y) = \\alpha J(\\theta,x,y) + (1-\\alpha)\\, J\\big(\\theta,\\; x + \\epsilon\\,\\mathrm{sign}(\\nabla_x J(\\theta,x,y)),\\; y\\big)$$\n논문 실험에선 α = 0.5",
+          "source": "§6, p.5"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "시험 전에 함정 문제만 모아서 풀어 보는 거랑 비슷해. 공격자가 쓸 입력을 미리 맛보여 주는 거야."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "happy",
+          "text": "결과! maxout 모델이 FGSM 예제에 틀리는 비율이 89.4%에서 17.9%로 확 줄었어.",
+          "board": "FGSM 예제에 대한 오류율 (MNIST maxout)\n· 적대적 훈련 전: 89.4%\n· 적대적 훈련 후: 17.9%",
+          "source": "§6"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "surprised",
+          "text": "덤으로 일반 테스트 오류도 줄었어. dropout만 쓴 0.94%에서 적대적 훈련을 더하니 0.84%가 됐지.",
+          "source": "§6"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "nod",
+          "text": "그러니까 적대적 훈련은 방어이면서 동시에 정규화(regularization) 역할도 한다는 게 저자들 주장이야.",
+          "source": "§6"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "think",
+          "text": "다만 완벽하진 않아. 17.9%도 여전히 높고, 훈련된 모델도 틀릴 땐 확신을 갖고 틀리는 경우가 많았다고 해.",
+          "source": "§6"
+        },
+        {
+          "type": "quiz",
+          "speaker": "tokki",
+          "expr": "think",
+          "question": "적대적 훈련 후 MNIST maxout 모델의 FGSM 예제 오류율은?",
+          "choices": [
+            "89.4% 그대로",
+            "55.4%",
+            "17.9%",
+            "0.84%"
+          ],
+          "answer": 2,
+          "correct": {
+            "expr": "happy",
+            "text": "야하! 숫자까지 기억하다니, 발표 준비 다 된 거 아냐?"
+          },
+          "wrong": {
+            "expr": "pout",
+            "text": "뿌릿! 0.84%는 일반 테스트 오류였고, 55.4%는 다음에 나올 다른 모델 숫자야. 칠판 다시!"
+          },
+          "explain": "89.4% → 17.9%. 0.84%는 적대적 훈련을 더했을 때의 일반 테스트 오류율이야.",
+          "source": "§6"
+        }
+      ]
+    },
+    {
+      "title": "왜 다른 모델끼리도 속을까",
+      "background": "night",
+      "lines": [
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "think",
+          "text": "또 하나 이상한 점. 한 모델로 만든 적대적 예제가 구조가 다른 모델도 속이는 경우가 많아."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "저자들은 이렇게 설명해. 같은 데이터로 학습한 모델들은 다 비슷한 선형 분류기를 닮아 간다는 거야.",
+          "source": "§8, p.7"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "nod",
+          "text": "학습된 가중치 방향이 비슷하니, 그 방향으로 민 적대적 예제도 여러 모델에서 통한다는 거지. 다만 모든 경우를 설명하진 못한다고 저자도 인정해.",
+          "source": "§8"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "surprised",
+          "text": "반대로 RBF 네트워크처럼 선형과 거리가 먼 모델은 훨씬 덜 확신하며 틀려. ε=0.25에서 오류율 55.4%인데 확신도는 1.2%뿐이야.",
+          "board": "얕은 RBF 네트워크, MNIST, ε = 0.25\n· 오류율 55.4%\n· 틀릴 때 평균 확신도 1.2%",
+          "source": "§7, p.7"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "think",
+          "text": "하지만 RBF는 일반화가 잘 안 돼서 실용적이진 않아. 쉽게 학습되는 모델과 공격에 강한 모델 사이의 줄다리기인 셈이야.",
+          "source": "§7"
+        },
+        {
+          "type": "quiz",
+          "speaker": "tokki",
+          "expr": "think",
+          "question": "이 논문이 꼽은, 신경망이 적대적 예제에 취약한 주된 원인은?",
+          "choices": [
+            "모델이 지나치게 비선형적이라서",
+            "과적합 때문에",
+            "모델이 지나치게 선형적이라서",
+            "학습 데이터가 부족해서"
+          ],
+          "answer": 2,
+          "correct": {
+            "expr": "happy",
+            "text": "야하! 이 논문의 제일 유명한 한 줄이지."
+          },
+          "wrong": {
+            "expr": "pout",
+            "text": "하아? 그건 이 논문 이전에 많이 하던 설명이야. 이 논문은 정반대 방향을 주장했다고 했잖아!"
+          },
+          "explain": "저자들은 모델이 '너무 비선형적이어서'가 아니라 '너무 선형적이어서' 취약하다고 결론 내려.",
+          "source": "§1, §10"
+        }
+      ]
+    },
+    {
+      "title": "정리",
+      "background": "lab",
+      "lines": [
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "nod",
+          "text": "뿌릿! 이이이얏하! 자, 정리하자. 고차원에서 선형 모델은 작은 변화로도 출력이 크게 흔들려."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "normal",
+          "text": "딥러닝 모델도 최적화하기 쉽게 선형에 가깝게 동작하니 같은 약점을 가져. 이걸 노린 게 FGSM이고."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "happy",
+          "text": "그리고 그 공격을 훈련에 섞으면 방어도 되고 정규화도 된다. 이게 논문의 'Explaining'과 'Harnessing'이야."
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "think",
+          "text": "논문 밖 이야기인데, 이후 PGD 같은 반복형 공격이나 더 강한 적대적 훈련 연구가 다 여기서 출발해. 다음엔 그걸 읽어 볼까?"
+        },
+        {
+          "type": "say",
+          "speaker": "tokki",
+          "expr": "happy",
+          "text": "오늘 수고했어. 랩미팅 발표, 이 정도면 자신 있게 해도 돼!",
+          "board": ""
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "고차원 입력에서는 픽셀당 ε 이하의 작은 교란도 선형 출력에서 εmn 규모로 쌓인다.",
+      "적대적 예제의 주원인은 비선형성이 아니라 모델의 선형적 동작이다.",
+      "FGSM: $\\eta = \\epsilon\\,\\mathrm{sign}(\\nabla_x J(\\theta,x,y))$, 역전파 한 번으로 만드는 빠른 공격.",
+      "적대적 훈련(α=0.5)으로 MNIST maxout의 FGSM 오류율이 89.4%에서 17.9%로 줄고, 정규화 효과도 있다.",
+      "같은 데이터로 학습한 모델들은 비슷한 선형 분류기를 닮아서 적대적 예제가 모델 간에 전이된다."
+    ]
+  }
+}

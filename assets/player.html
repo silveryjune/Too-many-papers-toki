@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Too Many Papers-Toki</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --ink:#2b2a33; --paper:#fffdf7; --accent:#e4572e; --accent2:#3d7ea6;
+  --box:rgba(255,253,247,.94); --line:rgba(43,42,51,.14);
+  --font:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b1a22;color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
+#stage,#stage *{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+#stage{position:relative;width:100%;height:100vh;height:100dvh;max-width:1280px;margin:0 auto;overflow:hidden;user-select:none}
+.bg{position:absolute;inset:0;transition:background 1s}
+.bg.classroom{background:linear-gradient(180deg,#f6e7c8 0%,#f3dcb1 62%,#c89b6d 62%,#b8875a 100%)}
+.bg.library{background:linear-gradient(180deg,#e9e2d4 0%,#d9cdb6 60%,#7b5a43 60%,#6a4b37 100%)}
+.bg.night{background:linear-gradient(180deg,#243049 0%,#3b4a6b 60%,#2a2f45 60%,#20243a 100%)}
+.bg.lab{background:linear-gradient(180deg,#e3eef2 0%,#cfe0e6 60%,#9fb4bc 60%,#8ca2ab 100%)}
+.bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 79px,rgba(0,0,0,.025) 79px 80px)}
+/* header */
+#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:20;gap:8px}
+#chapter{background:var(--box);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#menu button{background:var(--box);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+#menu button.on{background:var(--ink);color:var(--paper)}
+#progress{position:absolute;top:0;left:0;height:3px;background:var(--accent);z-index:21;transition:width .3s}
+/* blackboard */
+#board{position:absolute;top:64px;left:4%;width:52%;min-height:150px;max-height:46vh;overflow:auto;background:#2f4a3f;color:#f3f1e7;border:10px solid #8a6240;border-radius:6px;padding:18px 22px;font-size:20px;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(-8px);transition:.35s;z-index:5}
+#board.show{opacity:1;transform:none}
+#board .katex{font-size:1.15em}
+#board .chalk-title{font-size:13px;opacity:.6;letter-spacing:.1em;margin-bottom:6px}
+/* sprite */
+#sprite{position:absolute;right:6%;bottom:180px;height:min(54vh,460px);aspect-ratio:1/1;z-index:6;transition:transform .25s}
+#sprite.bounce{animation:bounce .35s}
+@keyframes bounce{40%{transform:translateY(-14px)}}
+#sprite img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
+#sprite.portrait img{object-fit:cover;border-radius:28px;border:6px solid #fff;background:#fff}
+/* dialog */
+#dialog{position:absolute;left:3%;right:3%;bottom:18px;min-height:150px;background:var(--box);border:2px solid var(--ink);border-radius:18px;padding:30px 28px 20px;font-size:20px;line-height:1.7;z-index:10;box-shadow:0 6px 0 rgba(43,42,51,.85)}
+#name{position:absolute;top:-20px;left:22px;background:var(--accent);color:#fff;padding:5px 18px;border-radius:12px;font-weight:700;font-size:17px;border:2px solid var(--ink)}
+#name:empty{display:none}
+#text{white-space:pre-wrap;min-height:2.4em}
+#text.narrate{color:#5c5866;font-style:italic}
+#source{position:absolute;right:20px;bottom:8px;font-size:12px;color:#8a8696}
+#next{position:absolute;right:22px;bottom:24px;font-size:16px;animation:blink 1s infinite;opacity:0}
+#next.show{opacity:1}
+@keyframes blink{50%{opacity:.2}}
+/* quiz */
+#quiz{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:15;background:rgba(27,26,34,.35)}
+#quiz.show{display:flex}
+#quizBox{width:min(680px,92%);display:flex;flex-direction:column;gap:10px}
+#quizQ{background:var(--ink);color:var(--paper);padding:14px 18px;border-radius:14px;font-size:18px;line-height:1.6}
+.choice{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:12px 18px;font-size:17px;text-align:left;color:var(--ink);box-shadow:0 4px 0 var(--ink);transition:transform .1s}
+.choice:hover{transform:translateY(-2px)}
+.choice.right{background:#d8f3dc}
+.choice.wrong{background:#ffd6d1}
+/* panels */
+.panel{position:absolute;inset:60px 8% 200px;background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:20px 24px;overflow:auto;z-index:30;display:none;font-size:16px;line-height:1.7}
+.panel.show{display:block}
+.panel h2{margin:0 0 12px;font-size:19px}
+.panel .close{position:sticky;top:0;float:right;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px}
+.log-item{padding:8px 0;border-bottom:1px dashed var(--line)}
+.log-item b{color:var(--accent)}
+.slot{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.slot label{width:90px;font-weight:600}
+.slot img{width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#fff}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:6px 14px;font-size:14px}
+.btn.primary{background:var(--ink);color:#fff}
+/* title & end */
+.screen{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(160deg,#fff4e0,#ffe0d2 55%,#e6ecff)}
+.screen h1{font-size:clamp(26px,4vw,44px);margin:0 0 6px;letter-spacing:-.02em}
+.screen .sub{color:#6b6676;margin-bottom:6px;font-size:15px}
+.screen .paper{max-width:720px;font-size:15px;color:#4a4655;margin:8px 0 26px;line-height:1.6}
+.screen .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.screen .big{font-size:18px;padding:12px 28px;border-radius:14px;border:2px solid var(--ink);background:var(--ink);color:#fff;box-shadow:0 5px 0 #000}
+.credit{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;color:#8a8696;letter-spacing:.04em}
+.screen .big.alt{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--ink)}
+#end ul{text-align:left;max-width:640px;line-height:1.8;font-size:16px}
+#score{font-size:22px;font-weight:700;margin:8px 0 14px}
+.hidden{display:none!important}
+@media (max-width:760px){
+  #hud{top:8px;left:8px;right:8px;gap:6px}
+  #chapter{font-size:12px;padding:5px 10px;max-width:34%}
+  #menu{gap:4px;flex-wrap:nowrap}
+  #menu button{font-size:12px;padding:5px 8px}
+  #board{top:48px;width:92%;left:4%;font-size:15px;padding:12px 14px;border-width:7px;max-height:30vh;min-height:0}
+  #sprite{height:min(32vh,300px);right:50%;transform:translateX(50%);bottom:calc(150px + env(safe-area-inset-bottom))}
+  #sprite.bounce{animation:none}
+  #dialog{font-size:16px;line-height:1.6;padding:24px 16px 22px;min-height:124px;left:2%;right:2%;bottom:calc(10px + env(safe-area-inset-bottom))}
+  #name{font-size:15px;top:-17px}
+  #source{font-size:11px;bottom:6px;right:14px}
+  .panel{inset:52px 3% 150px;padding:16px}
+  #quizBox{max-height:78vh;overflow:auto;padding:4px}
+  #quizQ{font-size:16px;padding:12px 14px}
+  .choice{font-size:15px;padding:10px 14px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #hud{top:6px}
+  #menu button{font-size:12px;padding:4px 9px}
+  #chapter{font-size:12px;padding:4px 10px}
+  #board{top:40px;left:2%;width:56%;max-height:calc(100dvh - 160px);font-size:14px;padding:10px 14px;border-width:6px;min-height:0}
+  #sprite{height:calc(100dvh - 150px);right:3%;left:auto;transform:none;bottom:108px}
+  #dialog{min-height:88px;font-size:15px;line-height:1.5;padding:20px 18px 14px;bottom:8px;left:2%;right:2%}
+  #name{font-size:14px;top:-16px;padding:3px 14px}
+  #next{bottom:12px}
+  .panel{inset:44px 4% 104px}
+  #quiz{align-items:flex-start;padding-top:44px}
+  #quizBox{max-height:calc(100dvh - 56px);overflow:auto;gap:6px}
+  #quizQ{font-size:15px;padding:8px 14px}
+  .choice{font-size:14px;padding:7px 14px;box-shadow:0 3px 0 var(--ink)}
+  .screen h1{font-size:24px}
+  .screen .paper{margin:4px 0 12px}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="bg classroom"></div>
+  <div id="progress"></div>
+  <div id="hud">
+    <div id="chapter"></div>
+    <div id="menu">
+      <button id="bAuto">자동</button>
+      <button id="bVoice">음성</button>
+      <button id="bLog">로그</button>
+      <button id="bSave">저장</button>
+      <button id="bChar">설정</button>
+    </div>
+  </div>
+  <div id="board"><div class="chalk-title">BLACKBOARD</div><div id="boardBody"></div></div>
+  <div id="sprite"><img id="spriteImg" alt=""></div>
+  <div id="dialog">
+    <div id="name"></div>
+    <div id="text"></div>
+    <div id="next">▼</div>
+    <div id="source"></div>
+  </div>
+  <div id="quiz"><div id="quizBox"><div id="quizQ"></div><div id="choices" style="display:flex;flex-direction:column;gap:10px"></div></div></div>
+
+  <div id="logPanel" class="panel"><button class="close" data-close>닫기</button><h2>대화 로그</h2><div id="logBody"></div></div>
+  <div id="charPanel" class="panel"><button class="close" data-close>닫기</button>
+    <h2>음성</h2>
+    <div class="slot"><label>목소리</label><select id="voiceSel" class="btn" style="max-width:340px"></select><button class="btn" id="voiceTest">들어보기</button></div>
+    <div class="slot"><label>속도</label><input type="range" id="rate" min="0.7" max="1.5" step="0.1"><span id="rateVal"></span></div>
+    <div id="fishBox" class="hidden" style="border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin:6px 0 10px">
+      <b>Fish Audio</b> <span id="fishState" style="color:#6b6676;font-size:14px"></span>
+</div>
+    <p style="color:#6b6676;font-size:14px;margin:4px 0 18px">★ 표시가 자연스러운 음성이에요. Edge에서는 'Natural' 음성, Chrome에서는 'Google 한국의' 음성이 가장 좋아요.</p>
+    <h2>캐릭터 이미지 바꾸기</h2>
+    <p style="margin-top:0;color:#6b6676">표정별로 내 그림을 넣을 수 있어요. 이 브라우저에만 저장되고, 비워 둔 표정은 '기본'으로 대신 보여줘요.</p>
+    <div id="slots"></div>
+    <div class="slot"><label>표시 방식</label>
+      <select id="mode" class="btn"><option value="auto">자동</option><option value="cutout">배경 없는 그림</option><option value="portrait">카드형(배경 있는 그림)</option></select>
+    </div>
+    <div class="slot"><button class="btn" id="resetChar">기본 캐릭터로 되돌리기</button></div>
+  </div>
+
+  <div id="title" class="screen">
+    <div class="sub" id="tSub">Too Many Papers-Toki</div>
+    <h1 id="tTitle"></h1>
+    <div class="paper" id="tPaper"></div>
+    <div id="embedHint" class="hidden" style="background:#fff3cd;border:1px solid #e0c97a;border-radius:10px;padding:8px 14px;margin:-12px 0 18px;font-size:14px">미리보기 화면에서는 소리가 안 날 수 있어요. 파일을 다운로드해서 Chrome이나 Edge로 열어 주세요.</div>
+    <div class="row">
+      <button class="big" id="bStart">처음부터</button>
+      <button class="big alt hidden" id="bLoad">이어하기</button>
+    </div>
+    <div class="credit" data-credit></div>
+  </div>
+  <div id="end" class="screen hidden">
+    <h1>수업 끝!</h1>
+    <div id="score"></div>
+    <ul id="takeaways"></ul>
+    <div class="row"><button class="big alt" id="bRestart">다시 보기</button><button class="big" id="bEndLog">로그 보기</button></div>
+    <div class="credit" data-credit></div>
+  </div>
+</div>
+
+<script id="script-data" type="application/json">/*__SCRIPT_DATA__*/</script>
+<script id="sprite-data" type="application/json">/*__SPRITES__*/</script>
+<script id="config-data" type="application/json">/*__CONFIG__*/</script>
+<script>
+(function(){
+const DATA = JSON.parse(document.getElementById('script-data').textContent);
+const BASE_SPRITES = JSON.parse(document.getElementById('sprite-data').textContent); // {charId:{mode, expr:{name:dataURL}}}
+const CFG = JSON.parse(document.getElementById('config-data').textContent||'{}');
+const TTS = Object.assign({provider:'browser'}, CFG.tts||{});
+const EXPRS = ['normal','happy','think','surprised','pout','nod'];
+const EXPR_KO = {normal:'기본',happy:'기쁨',think:'생각',surprised:'놀람',pout:'토라짐',nod:'납득'};
+const KEY = 'p2g:'+ (DATA.meta && DATA.meta.id || DATA.meta.title);
+const store = {
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+};
+const $ = id => document.getElementById(id);
+
+// flatten script into a linear list of steps
+const steps = [];
+DATA.scenes.forEach((sc,si)=>{
+  steps.push({type:'scene',scene:sc,si});
+  sc.lines.forEach(l=>steps.push(Object.assign({si},l)));
+});
+const quizTotal = steps.filter(s=>s.type==='quiz').length;
+
+let idx=0, typing=null, fullText='', auto=false, voice=false, log=[], answers={}, busy=false;
+let custom = store.get(KEY+':sprites') || store.get('p2g:sprites') || null; // {mode, expr:{}}
+
+// ---------- sprites ----------
+function defaultChar(){ return Object.keys(DATA.characters)[0]; }
+function spriteFor(charId, expr){
+  if(custom && charId===defaultChar()){
+    const e = custom.expr||{};
+    const src = e[expr] || e.normal || Object.values(e)[0];
+    if(src) return {src, mode:custom.mode||'auto'};
+  }
+  const s = BASE_SPRITES[charId] || BASE_SPRITES[defaultChar()];
+  if(!s) return null;
+  return {src: s.expr[expr] || s.expr.normal || Object.values(s.expr)[0], mode:s.mode||'cutout'};
+}
+function showSprite(charId, expr){
+  const sp = spriteFor(charId, expr||'normal');
+  const box=$('sprite'), img=$('spriteImg');
+  if(!sp){box.classList.add('hidden');return}
+  box.classList.remove('hidden');
+  let mode = sp.mode;
+  if(mode==='auto') mode = /^data:image\/svg/.test(sp.src)?'cutout':'portrait';
+  box.classList.toggle('portrait', mode==='portrait');
+  if(img.getAttribute('src')!==sp.src){ img.src=sp.src; box.classList.remove('bounce'); void box.offsetWidth; box.classList.add('bounce'); }
+}
+
+// ---------- math ----------
+// $$ a \\ b $$ 처럼 줄바꿈이 든 수식은 KaTeX가 무시하므로 gathered 환경으로 감싼다
+function fixMath(t){
+  return String(t).replace(/\$\$([\s\S]*?)\$\$/g,(m,body)=>{
+    if(!/\\\\|\\newline/.test(body) || /\\begin\{/.test(body)) return m;
+    const env = /&/.test(body) ? 'aligned' : 'gathered';
+    return '$$\\begin{'+env+'}'+body.replace(/\\newline/g,'\\\\')+'\\end{'+env+'}$$';
+  });
+}
+function renderMath(el){
+  if(window.renderMathInElement){
+    try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,strict:'ignore'})}catch(e){}
+  }
+}
+function setBoard(content){
+  const b=$('board'), body=$('boardBody');
+  if(content===undefined) return;          // keep previous
+  if(!content){ b.classList.remove('show'); body.innerHTML=''; return }
+  body.textContent = fixMath(content);
+  body.innerHTML = body.innerHTML.replace(/\n/g,'<br>');
+  renderMath(body);
+  b.classList.add('show');
+}
+// ---------- voice ----------
+const LANG = (DATA.meta.lang||'ko')==='ko' ? 'ko-KR' : DATA.meta.lang;
+let vset = store.get('p2g:voice') || {name:null, rate:1.0};
+function voices(){
+  if(!window.speechSynthesis) return [];
+  const pre = LANG.slice(0,2).toLowerCase();
+  return speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().replace('_','-').startsWith(pre));
+}
+function scoreVoice(v){
+  let s=0; const n=v.name;
+  if(/Natural|Neural|Online|Premium|Enhanced/i.test(n)) s+=4;   // Edge 자연어 음성, macOS 고품질 음성
+  if(/Google/i.test(n)) s+=3;
+  if(/SunHi|Sun-Hi|InJoon|Yuna|Heami|Jimin/i.test(n)) s+=1;
+  if(/compact|eSpeak/i.test(n)) s-=5;                         // 저품질 합성기
+  return s;
+}
+function pickVoice(){
+  const vs=voices(); if(!vs.length) return null;
+  if(vset.name){ const v=vs.find(x=>x.name===vset.name); if(v) return v; }
+  return vs.slice().sort((a,b)=>scoreVoice(b)-scoreVoice(a))[0];
+}
+// 읽기용 문장 다듬기: 수식·원어 병기·기호를 말로 바꾸거나 뺀다
+function speakable(t){
+  const MATH=/[=∇∑∫‖|_^{}\\≈α-ωΑ-Ω₀-₉⁰-⁹]/;
+  return t
+    .replace(/\$\$?[^$]*\$\$?/g,' ')
+    .replace(/\(([^()]*[A-Za-z][^()]*)\)/g,'')          // (deep steganography) 같은 원어 병기
+    .split(/\s+/).filter(w=>!MATH.test(w)).join(' ')      // w·η = ε‖w‖₁ 같은 수식 조각
+    .replace(/(\S)\s*(→|->|⇒)\s*/g,'$1에서 ').replace(/←/g,' ')
+    .replace(/×/g,' 곱하기 ').replace(/±/g,' 플러스마이너스 ')
+    .replace(/(\d)\s*~\s*(\d)/g,'$1에서 $2').replace(/~/g,'')
+    .replace(/[「」『』“”‘’"'`*#<>\[\]]/g,'').replace(/[·•…]/g,' ')
+    .replace(/\s+([,.!?])/g,'$1').replace(/\s{2,}/g,' ').trim();
+}
+let curAudio=null; const audioCache=new Map(); let fishFailed=false; let fishErr='';
+const RELAY = /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+try{ localStorage.removeItem('p2g:fishKey'); localStorage.removeItem('p2g:fishRef') }catch(e){}   // 예전 버전이 저장한 키 정리
+function fishRef(){ return TTS.reference_id||'' }
+function stopVoice(){ try{ if(curAudio){curAudio.pause(); curAudio=null} if(window.speechSynthesis) speechSynthesis.cancel() }catch(e){} }
+async function fishFetch(text){
+  if(audioCache.has(text)) return audioCache.get(text);
+  const p = (fetch('/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text, reference_id:fishRef(), speed:vset.rate||1.0})})
+  ).then(async r=>{ if(!r.ok){ throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,160)) } return URL.createObjectURL(await r.blob()) });
+  audioCache.set(text,p); p.catch(()=>audioCache.delete(text));
+  return p;
+}
+function explainErr(err){
+  const m=String(err&&err.message||err);
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return '중계 서버(serve.py)가 꺼져 있어요.';
+  if(/HTTP 401|HTTP 403/.test(m)) return 'API 키가 틀렸거나 권한이 없어요. '+m;
+  if(/HTTP 402/.test(m)) return 'API 크레딧이 부족해요. '+m;
+  return m;
+}
+function playUrl(url){ stopVoice(); curAudio=new Audio(url); curAudio.play().catch(()=>{}) }
+function browserSpeak(text){
+  if(!window.speechSynthesis) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=LANG; const v=pickVoice(); if(v) u.voice=v;
+    u.rate=vset.rate||1.0; u.pitch=1.0;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function speak(t){
+  if(!voice) return;
+  const text=speakable(t); if(!text) return;
+  stopVoice();
+  const baked = DATA.audio && (DATA.audio[t] || DATA.audio[text]);
+  if(baked) return playUrl(baked);
+  if(TTS.provider==='fish' && RELAY && fishRef() && !fishFailed){
+    fishFetch(text).then(playUrl).catch(err=>{ fishFailed=true; fishErr=explainErr(err); flash('Fish Audio 실패: [설정]에서 이유 확인'); console.warn(err); browserSpeak(text) });
+    return;
+  }
+  browserSpeak(text);
+}
+// 다음 대사를 미리 받아 두면 끊김이 줄어든다
+function prefetchNext(){
+  if(!voice || TTS.provider!=='fish' || !RELAY || fishFailed) return;
+  for(let k=idx+1;k<steps.length && k<idx+4;k++){
+    const s=steps[k]; if(s.type==='say'||s.type==='narrate'){ const t=speakable(s.text); if(t && !(DATA.audio&&DATA.audio[t])) fishFetch(t).catch(()=>{}); break }
+  }
+}
+if(window.speechSynthesis){ try{ speechSynthesis.onvoiceschanged=()=>{ if($('charPanel').classList.contains('show')) buildVoice() } }catch(e){} }
+function buildVoice(){
+  const sel=$('voiceSel'); sel.innerHTML='';
+  $('rate').value=vset.rate||1.0; $('rateVal').textContent=(vset.rate||1.0).toFixed(1)+'배';
+  const vs=voices().sort((a,b)=>scoreVoice(b)-scoreVoice(a));
+  if(!vs.length){ const o=document.createElement('option'); o.textContent='이 브라우저에 한국어 음성이 없어요'; sel.appendChild(o); sel.disabled=true; return }
+  sel.disabled=false; const cur=pickVoice();
+  vs.forEach(v=>{ const o=document.createElement('option'); o.value=v.name; o.textContent=v.name+(scoreVoice(v)>=3?'  ★':''); if(cur&&v.name===cur.name) o.selected=true; sel.appendChild(o) });
+  $('rate').value=vset.rate||1.0; $('rateVal').textContent=(vset.rate||1.0).toFixed(1)+'배';
+}
+
+// ---------- text ----------
+function typeText(t, cls){
+  const el=$('text');
+  el.className = cls||'';
+  clearInterval(typing); fullText=t; el.textContent=''; $('next').classList.remove('show');
+  let i=0;
+  typing=setInterval(()=>{
+    i+=1; el.textContent=t.slice(0,i);
+    if(i>=t.length) finishType();
+  },28);
+}
+function finishType(){
+  clearInterval(typing); typing=null; $('text').textContent=fullText; $('next').classList.add('show');
+  if(auto){ clearTimeout(window.__autoT);
+    const go=()=>{ if(!auto || typing || busy) return; if(curAudio && !curAudio.paused && !curAudio.ended){ curAudio.addEventListener('ended',()=>setTimeout(go,500),{once:true}); return } if(window.speechSynthesis && speechSynthesis.speaking){ window.__autoT=setTimeout(go,400); return } advance() };
+    window.__autoT=setTimeout(go, 1200+fullText.length*45) }
+}
+
+// ---------- flow ----------
+function charName(id){ return (DATA.characters[id]||{}).name || id || '' }
+function render(){
+  const s=steps[idx];
+  $('progress').style.width = (idx/(steps.length-1)*100)+'%';
+  if(!s){ return showEnd() }
+  if(s.type==='scene'){
+    $('bg').className='bg '+(s.scene.background||'classroom');
+    $('chapter').textContent = `${s.si+1}. ${s.scene.title}`;
+    setBoard(null);
+    idx++; return render();
+  }
+  if(s.type==='board'){ setBoard(s.content||null); idx++; return render(); }
+  if(s.type==='quiz') return showQuiz(s);
+  const who = s.type==='narrate' ? '' : charName(s.speaker);
+  $('name').textContent = who;
+  $('source').textContent = s.source ? '출처 · '+s.source : '';
+  if(s.type!=='narrate') showSprite(s.speaker||defaultChar(), s.expr);
+  setBoard(s.board);
+  typeText(s.text, s.type==='narrate'?'narrate':'');
+  speak(s.text); prefetchNext();
+  log.push({who, text:s.text});
+  save(true);
+}
+function advance(){
+  if(busy) return;
+  if(typing){ finishType(); return }
+  stopVoice(); idx++; render();
+}
+function showQuiz(s){
+  busy=true;
+  showSprite(s.speaker||defaultChar(), s.expr||'think');
+  $('name').textContent = charName(s.speaker||defaultChar());
+  $('text').textContent = '자, 문제야!'; $('next').classList.remove('show');
+  $('source').textContent='';
+  const q=$('quizQ'); q.textContent=fixMath(s.question); renderMath(q);
+  const box=$('choices'); box.innerHTML='';
+  s.choices.forEach((c,i)=>{
+    const b=document.createElement('button'); b.className='choice'; b.textContent=fixMath(c); renderMath(b);
+    b.onclick=()=>answer(s,i,b);
+    box.appendChild(b);
+  });
+  $('quiz').classList.add('show');
+  speak(s.question);
+}
+function answer(s,i,btn){
+  const ok = i===s.answer;
+  answers[idx]=ok;
+  [...$('choices').children].forEach((b,j)=>{ b.disabled=true; if(j===s.answer) b.classList.add('right'); });
+  if(!ok) btn.classList.add('wrong');
+  setTimeout(()=>{
+    $('quiz').classList.remove('show');
+    const r = ok ? s.correct : s.wrong;
+    const text = r.text + (s.explain ? '\n'+s.explain : '');
+    showSprite(s.speaker||defaultChar(), r.expr || (ok?'happy':'pout'));
+    $('source').textContent = s.source ? '출처 · '+s.source : '';
+    log.push({who:'문제', text:s.question+' → '+(ok?'정답':'오답')});
+    log.push({who:charName(s.speaker||defaultChar()), text});
+    busy=false;
+    typeText(text); speak(text);
+    save(true);
+  }, 650);
+}
+function showEnd(){
+  const right = Object.values(answers).filter(Boolean).length;
+  $('score').textContent = quizTotal ? `퀴즈 ${right} / ${quizTotal}` : '';
+  const ul=$('takeaways'); ul.innerHTML='';
+  (DATA.summary && DATA.summary.takeaways || []).forEach(t=>{ const li=document.createElement('li'); li.textContent=fixMath(t); ul.appendChild(li); renderMath(li); });
+  $('end').classList.remove('hidden');
+  store.set(KEY+':save', null);
+}
+
+// ---------- save/load ----------
+function save(silent){
+  const ok = store.set(KEY+':save',{idx,answers,log:log.slice(-300)});
+  if(!silent){ flash(ok?'저장했어요':'이 브라우저에선 저장이 안 돼요') }
+}
+function load(){
+  const s=store.get(KEY+':save'); if(!s) return false;
+  idx=s.idx; answers=s.answers||{}; log=s.log||[];
+  // re-apply the scene header for where we resume
+  let k=idx; while(k>0 && steps[k].type!=='scene') k--;
+  const sc=steps[k]; if(sc && sc.type==='scene'){ $('bg').className='bg '+(sc.scene.background||'classroom'); $('chapter').textContent=`${sc.si+1}. ${sc.scene.title}` }
+  if(steps[idx] && steps[idx].type==='scene') idx++;
+  return true;
+}
+function flash(msg){ $('chapter').dataset.prev=$('chapter').textContent; $('chapter').textContent=msg; setTimeout(()=>{$('chapter').textContent=$('chapter').dataset.prev},1400) }
+
+// ---------- panels ----------
+function openPanel(id){ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show')); $(id).classList.add('show') }
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); b.parentElement.classList.remove('show') });
+$('bLog').onclick=e=>{e.stopPropagation(); const body=$('logBody'); body.innerHTML='';
+  log.forEach(l=>{const d=document.createElement('div'); d.className='log-item'; d.innerHTML=(l.who?'<b></b> ':'')+'<span></span>'; if(l.who) d.querySelector('b').textContent=l.who; d.querySelector('span').textContent=l.text; body.appendChild(d)});
+  openPanel('logPanel'); body.parentElement.scrollTop=1e9; };
+$('bEndLog').onclick=e=>{ $('bLog').onclick(e) ; $('end').classList.add('hidden') };
+$('bSave').onclick=e=>{e.stopPropagation(); save(false)};
+$('bAuto').onclick=e=>{e.stopPropagation(); auto=!auto; $('bAuto').classList.toggle('on',auto); if(auto && !typing && !busy) advance()};
+$('bVoice').onclick=e=>{e.stopPropagation(); voice=!voice; store.set('p2g:voiceOn',voice); $('bVoice').classList.toggle('on',voice); if(!voice) stopVoice(); else if(steps[idx]&&steps[idx].text) speak(steps[idx].text)};
+$('bChar').onclick=e=>{e.stopPropagation(); buildSlots(); buildVoice(); buildFish(); openPanel('charPanel')};
+function buildFish(){
+  const baked = DATA.audio ? Object.keys(DATA.audio).length : 0;
+  if(TTS.provider!=='fish' && !baked) return;
+  $('fishBox').classList.remove('hidden');
+  $('fishState').textContent = baked ? `· 토끼 목소리 ${baked}개가 파일에 들어 있어요`
+    : RELAY ? '· serve.py로 연결됨'
+    : '· 이 파일엔 토끼 목소리가 없어서 아래 브라우저 음성으로 읽어요. 토끼 목소리는 Claude에게 만들 때 Fish 키를 주면 들어가요.';
+  if(fishErr){ $('fishState').textContent += ' · 마지막 오류: '+fishErr }
+}
+$('voiceSel').onchange=()=>{ vset.name=$('voiceSel').value; store.set('p2g:voice',vset) };
+$('rate').oninput=()=>{ vset.rate=parseFloat($('rate').value); $('rateVal').textContent=vset.rate.toFixed(1)+'배'; store.set('p2g:voice',vset) };
+$('voiceTest').onclick=()=>{ const was=voice; voice=true; fishFailed=false; fishErr=''; speak('안녕! 오늘은 이 논문(deep learning)을 같이 읽어 보자. 정확도는 89.4% → 17.9%로 바뀌었어.'); voice=was };
+$('charPanel').onclick=e=>e.stopPropagation();
+$('logPanel').onclick=e=>e.stopPropagation();
+
+function buildSlots(){
+  const wrap=$('slots'); wrap.innerHTML='';
+  const c = custom || {mode:'auto',expr:{}};
+  $('mode').value = c.mode||'auto';
+  EXPRS.forEach(ex=>{
+    const row=document.createElement('div'); row.className='slot';
+    const cur = (c.expr||{})[ex];
+    row.innerHTML=`<label>${EXPR_KO[ex]}</label><img alt=""><input type="file" accept="image/*"><button class="btn">비우기</button>`;
+    const img=row.querySelector('img'); if(cur) img.src=cur; else img.style.visibility='hidden';
+    row.querySelector('input').onchange=ev=>{
+      const f=ev.target.files[0]; if(!f) return;
+      const rd=new FileReader(); rd.onload=()=>{ custom=custom||{mode:'auto',expr:{}}; custom.expr[ex]=rd.result; persistCustom(); buildSlots(); refreshSprite(); }; rd.readAsDataURL(f);
+    };
+    row.querySelector('button').onclick=()=>{ if(custom){ delete custom.expr[ex]; if(!Object.keys(custom.expr).length) custom=null; persistCustom(); buildSlots(); refreshSprite(); } };
+    wrap.appendChild(row);
+  });
+}
+$('mode').onchange=()=>{ custom=custom||{mode:'auto',expr:{}}; custom.mode=$('mode').value; persistCustom(); refreshSprite() };
+$('resetChar').onclick=()=>{ custom=null; try{localStorage.removeItem(KEY+':sprites');localStorage.removeItem('p2g:sprites')}catch(e){} buildSlots(); refreshSprite() };
+function persistCustom(){ if(!store.set('p2g:sprites',custom)) flash('이미지가 커서 이번 방문에만 적용돼요') }
+function refreshSprite(){ const s=steps[Math.min(idx,steps.length-1)]; $('spriteImg').removeAttribute('src'); showSprite((s&&s.speaker)||defaultChar(), (s&&s.expr)||'normal') }
+
+// ---------- input ----------
+$('stage').addEventListener('click',e=>{
+  if(e.target.closest('#hud,.panel,#quiz,.screen')) return;
+  advance();
+});
+document.addEventListener('keydown',e=>{
+  if(!$('title').classList.contains('hidden')) return;
+  if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); advance() }
+  if(e.key==='Escape') document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+});
+
+// ---------- title ----------
+const m=DATA.meta||{}, p=m.paper||{};
+document.title = 'TMP · '+(m.title||p.title||'');
+$('tTitle').textContent = m.title || p.title || '';
+$('tPaper').textContent = [p.title, [p.authors, p.venue, p.year].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
+$('tPaper').style.whiteSpace='pre-line';
+if(store.get(KEY+':save')) $('bLoad').classList.remove('hidden');
+$('bStart').onclick=()=>{ $('title').classList.add('hidden'); idx=0; answers={}; log=[]; render() };
+$('bLoad').onclick=()=>{ $('title').classList.add('hidden'); load(); render() };
+$('bRestart').onclick=()=>{ $('end').classList.add('hidden'); idx=0; answers={}; log=[]; render() };
+document.querySelectorAll('[data-credit]').forEach(el=>el.textContent='Too Many Papers-Toki · made by '+(CFG.author||'SilveryJune'));
+showSprite(defaultChar(),'happy');
+try{ if(window.self!==window.top) $('embedHint').classList.remove('hidden') }catch(e){ $('embedHint').classList.remove('hidden') }
+{ const pref=store.get('p2g:voiceOn'); const baked=DATA.audio && Object.keys(DATA.audio).length;
+  voice = pref===null ? !!baked : !!pref; $('bVoice').classList.toggle('on',voice);
+  if(baked){ const t=$('tSub'); t.textContent += voice ? ' · 🔊 음성 켜짐' : ' · 음성은 오른쪽 위 [음성] 버튼'; } }
+})();
+</script>
+</body>
+</html>

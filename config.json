@@ -1,0 +1,15 @@
+{
+  "author": "SilveryJune",
+  "character": {
+    "id": "tokki",
+    "name": "토끼",
+    "sprites": "assets/sprites/tokki",
+    "persona": "characters/tokki.md"
+  },
+  "tts": {
+    "provider": "fish",
+    "reference_id": "e4a043b44fca48f8b0992d39ad605911",
+    "model": "s3-pro-free",
+    "speed": 1.0
+  }
+}
